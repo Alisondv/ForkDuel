@@ -49,10 +49,15 @@ doesn't show it (no placeholder or invented value).
 ## Prerequisites
 
 - **Android Studio** — a recent stable version with support for Android
-  Gradle Plugin 9.4 (its bundled JDK is used to build the project).
+  Gradle Plugin 9.4 and Gradle 9.6.
+- **Gradle 9.6.0** (downloaded automatically by the Gradle wrapper on the
+  first sync; no manual install needed).
+- **JDK 25** (the JetBrains Runtime bundled with Android Studio is used to
+  build the project; no separate JDK install needed).
 - **Android SDK platform 37.1** (`compileSdk`). Android Studio downloads it
   automatically during Gradle sync if it's missing.
 - An emulator or physical device running **Android 8.0 (API 26)** or newer.
+- Built and tested on Windows 11.
 
 ## Running locally
 
