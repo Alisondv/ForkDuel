@@ -1,38 +1,44 @@
 package com.alison.forkduel
 
-// Imports
-import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.colorResource
+import com.alison.forkduel.navigation.ForkDuelNavigation
+import com.alison.forkduel.ui.theme.ForkDuelTheme
 
-class MainActivity : AppCompatActivity() {
+// The app's only Activity. It doesn't contain any screen itself: it just
+// hosts the Compose UI, and all navigation between screens happens inside
+// ForkDuelNavigation (Navigation 3), not by starting other Activities.
+class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContentView(R.layout.activity_main)
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
-            insets
-        }
 
-        // Opens the result screen, passing along the challenge that's being
-        // resolved. No real duel logic yet - this will be replaced later.
-        findViewById<android.widget.Button>(R.id.button_resolve_challenge).setOnClickListener {
-            val challenge = ChallengeInfo(
-                title = getString(R.string.challenge_title_mock),
-                opponentUsername = getString(R.string.opponent_username_mock),
-                difficulty = getString(R.string.difficulty_easy_mock)
-            )
+        // Draw behind the status/navigation bars. The app is always dark,
+        // so the system bar icons are forced to the light (dark-style) variant.
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
+        )
 
-            val intent = Intent(this, ResultActivity::class.java)
-            intent.putExtra(ResultActivity.EXTRA_CHALLENGE_TITLE, challenge.title)
-            intent.putExtra(ResultActivity.EXTRA_OPPONENT_USERNAME, challenge.opponentUsername)
-            intent.putExtra(ResultActivity.EXTRA_DIFFICULTY, challenge.difficulty)
-            startActivity(intent)
+        setContent {
+            ForkDuelTheme {
+                ForkDuelNavigation(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(colorResource(R.color.background))
+                        // Keeps content out from under the system bars, the
+                        // display cutout and the keyboard.
+                        .safeDrawingPadding()
+                )
+            }
         }
     }
 }

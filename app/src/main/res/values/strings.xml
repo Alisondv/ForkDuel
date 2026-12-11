@@ -1,71 +1,50 @@
 <resources>
     <string name="app_name">ForkDuel</string>
 
-    <!-- Screen 1 - Opponent and Challenge -->
-    <string name="label_opponent_of_the_day">Opponent of the day</string>
-    <string name="label_challenge">Challenge of the day</string>
-    <string name="button_resolve_challenge">Resolve challenge</string>
-
-    <!-- Screen 1 - Mock data -->
-    <string name="duel_status_mock">Active duel · 12 solved</string>
-    <string name="opponent_username_mock">@octocat-dev</string>
-    <string name="challenge_title_mock">Reverse a string</string>
-
-    <!-- Screen 1 - Ranking -->
-    <string name="label_current_ranking">Current ranking</string>
-    <string name="ranking_value_mock">#42</string>
-
-    <!-- Screen 1 - Difficulty and Time -->
-    <string name="difficulty_easy_mock">Easy</string>
-    <string name="estimated_time_mock" >~5 min</string>
-
-
-    <!-- Screen 1 - Attributes -->
-    <string name="label_attributes">Attributes</string>
-    <string name="attributes_average_mock">average 78</string>
-    <string name="attribute_logic">Logic</string>
-    <string name="attribute_logic_value_mock">86</string>
-    <string name="attribute_speed">Speed</string>
-    <string name="attribute_speed_value_mock">72</string>
-    <string name="attribute_accuracy">Accuracy</string>
-    <string name="attribute_accuracy_value_mock">92</string>
-    <string name="attribute_consistency">Consistency</string>
-    <string name="attribute_consistency_value_mock">64</string>
-    <string name="attribute_reading">Reading</string>
-    <string name="attribute_reading_value_mock">78</string>
-
-    <!-- Screen 2 - Navigation -->
+    <!-- Shared -->
     <string name="button_back">← Back</string>
-
-    <!-- Screen 2 - Result header -->
-    <string name="label_result_title">Duel result</string>
-    <string name="challenge_subtitle_mock">Reverse a string · Sep 20</string>
-    <string name="duel_date_mock">Sep 20</string>
-    <string name="result_difficulty_format">Difficulty: %s</string>
-
-    <!-- Screen 2 - Code comparison panels -->
-    <string name="panel_mine_header">Your solution</string>
+    <string name="content_description_open_profile">Open profile</string>
+    <string name="content_description_avatar">Avatar</string>
     <string name="vs_label">VS</string>
-    <string name="mine_time_mock">1.2 ms</string>
-    <string name="mine_complexity_mock">O(n)</string>
-    <string name="opponent_time_mock">3.8 ms</string>
-    <string name="opponent_complexity_mock">O(n²)</string>
-
-    <!-- Screen 2 - Attributes comparison (rival values) -->
-    <string name="label_attributes_comparison">Attributes comparison</string>
     <string name="comparison_vs_label">vs</string>
-    <string name="attribute_logic_rival_mock">74</string>
-    <string name="attribute_speed_rival_mock">88</string>
-    <string name="attribute_accuracy_rival_mock">61</string>
-    <string name="attribute_consistency_rival_mock">82</string>
-    <string name="attribute_reading_rival_mock">70</string>
+    <string name="estimated_time_format">~%1$d min</string>
+    <string name="ranking_value_format">#%1$d</string>
+    <string name="ranking_delta_format">%1$+d</string>
+    <string name="execution_time_format">%1$.1f ms</string>
 
-    <!-- Screen 2 - Verdict -->
-    <string name="label_verdict_title">Winner: You</string>
-    <string name="label_verdict_subtitle">More efficient solution</string>
+    <!-- Attributes -->
+    <string name="label_attributes">Attributes</string>
+    <string name="attributes_average_format">average %1$d</string>
+    <string name="attribute_logic">Logic</string>
+    <string name="attribute_speed">Speed</string>
+    <string name="attribute_accuracy">Accuracy</string>
+    <string name="attribute_consistency">Consistency</string>
+    <string name="attribute_reading">Reading</string>
 
-    <!-- Screen 2 - Updated ranking -->
+    <!-- Home -->
+    <string name="label_todays_duels">Today\'s duels</string>
+    <string name="label_search_hint">Search by challenge or opponent</string>
+    <string name="label_loading_duels">Loading today\'s duels…</string>
+    <string name="label_error_loading_duels">Couldn\'t load today\'s duels. Check your connection and try again.</string>
+    <string name="button_retry">Try again</string>
+    <string name="label_empty_duels">No duels available today.</string>
+    <string name="label_empty_search">No duels match \"%1$s\".</string>
+    <string name="label_versus_opponent">vs %1$s</string>
+
+    <!-- Duel result -->
+    <string name="label_result_title">Duel result</string>
+    <string name="result_difficulty_format">Difficulty: %1$s</string>
+    <string name="result_estimated_time_format">Estimated time: ~%1$d min</string>
+    <string name="panel_mine_header">Your solution</string>
+    <string name="label_attributes_comparison">Attributes comparison</string>
+    <string name="label_verdict_win_title">Winner: You</string>
+    <string name="label_verdict_win_subtitle">More efficient solution</string>
+    <string name="label_verdict_loss_title">Winner: %1$s</string>
+    <string name="label_verdict_loss_subtitle">Their solution ran faster</string>
     <string name="label_updated_ranking">Updated ranking</string>
-    <string name="ranking_value_after_mock">#38</string>
-    <string name="ranking_delta_mock">+4</string>
+
+    <!-- Profile -->
+    <string name="label_profile_title">Your profile</string>
+    <string name="label_solved_challenges">%1$d challenges solved</string>
+    <string name="label_current_ranking">Current ranking</string>
 </resources>

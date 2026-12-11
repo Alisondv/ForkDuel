@@ -1,63 +1,121 @@
 # ForkDuel
 
-ForkDuel is a GitHub-themed, 1v1 "logic duel" Android app concept: two developers
-are matched against the same daily coding challenge, and the app shows how their
+ForkDuel is a GitHub-themed, 1v1 "logic duel" Android app: two developers are
+matched against the same daily coding challenge, and the app shows how their
 solutions compare (execution time, complexity, and a set of performance
-attributes — Logic, Speed, Accuracy, Consistency, Reading) along with the duel's
-outcome and the resulting ranking change.
+attributes — Logic, Speed, Accuracy, Consistency, Reading), who won the duel,
+and how the player's ranking changed.
 
-This delivery covers the **Parcial: Android Views (XML) e navegação + intent**
-milestone only: two screens built with traditional Android Views/XML, explicit
-`Intent` navigation with data passing, and mocked data modeled as an immutable
-`data class`. There is no backend, database, or Compose UI yet — that is planned
-for a later milestone (Etapa 2).
+The whole UI is built with **Jetpack Compose** (no XML layouts), in a
+**single Activity** that navigates between screens with **Navigation 3**.
+All data is mocked locally; there is no backend, database, login, or API key.
 
-## What's implemented
+## Screens
 
-- **Tela 1 — `MainActivity` / `activity_main.xml`**: the day's opponent and
-  challenge, the player's attributes, and current ranking. Tapping
-  "Resolve challenge" opens Tela 2.
-- **Tela 2 — `ResultActivity` / `activity_result.xml`**: the duel result —
-  side-by-side code comparison, attributes comparison, verdict, and updated
-  ranking. A "← Back" button (and the system Back gesture) returns to Tela 1.
-- **Navigation**: `MainActivity` opens `ResultActivity` with an explicit
-  `Intent`, passing the challenge being resolved as extras (title, opponent
-  username, and an optional difficulty).
-- **Data model**: `ChallengeInfo` is an immutable `data class`
-  (`title: String`, `opponentUsername: String`, `difficulty: String?`) shared
-  by both screens. `difficulty` is nullable on purpose, and the UI hides its
-  label when it's absent instead of faking a value.
-- **Mock data**: all content (challenge, opponent, attributes, duel result) is
-  static/mocked in `strings.xml` and in the `ChallengeInfo` instances built in
-  code — no API or database calls.
+- **Home** — the list of today's duels in a `LazyColumn`, with a search field
+  that filters by challenge title or opponent. The list is loaded by a
+  `suspend` function that simulates a network request (a delay followed by
+  decoding a mocked JSON response with kotlinx.serialization). A `ViewModel`
+  exposes a `StateFlow<HomeUiState>`, observed with
+  `collectAsStateWithLifecycle`, covering four states:
+  - **Loading** — progress indicator while the request runs;
+  - **Error** — message plus a "Try again" button (the very first request is
+    made to fail on purpose so this state can be seen and tested);
+  - **Empty** — no duels, or no duels matching the search;
+  - **Success** — the list of duels.
+- **Duel result** — opened by tapping a duel. Code comparison of your
+  solution vs. the opponent's (with syntax highlighting, execution time and
+  complexity), attributes
+  comparison, verdict (win/loss), and updated ranking.
+- **Profile** — opened from the avatar in the Home header. The player's
+  attributes, average, and current ranking.
 
-## Running the project locally
+### Navigation
+
+Routes are `@Serializable` keys (`HomeRoute`, `DuelResultRoute`,
+`ProfileRoute`) on a Navigation 3 back stack created with
+`rememberNavBackStack`. Navigating forward adds a key to the back stack and
+going back removes it (via the "← Back" button or the system Back gesture).
+The chosen challenge is passed as a typed argument:
+`DuelResultRoute(val challenge: ChallengeInfo)`.
+
+### Data model
+
+`ChallengeInfo` is an immutable `@Serializable data class`. Two fields are
+nullable on purpose — `difficulty: String?` and `estimatedMinutes: Int?` —
+because not every challenge has them. When one is `null`, the UI simply
+doesn't show it (no placeholder or invented value).
+
+## Prerequisites
+
+- **Android Studio** — a recent stable version with support for Android
+  Gradle Plugin 9.4 (its bundled JDK is used to build the project).
+- **Android SDK platform 37.1** (`compileSdk`). Android Studio downloads it
+  automatically during Gradle sync if it's missing.
+- An emulator or physical device running **Android 8.0 (API 26)** or newer.
+
+## Running locally
 
 1. Clone the repository:
    ```
    git clone https://github.com/Alisondv/ForkDuel.git
    ```
-2. Open the project folder in Android Studio (a recent stable version; the
-   project targets `compileSdk`/`targetSdk` 37, `minSdk` 26).
-3. Let Gradle sync — there are no API keys, secrets, or extra setup steps
-   required for this stage.
-4. Run the `app` configuration on an emulator or physical device running
-   Android 8.0 (API 26) or newer.
+2. Open the project folder in Android Studio and let Gradle sync finish.
+   No API keys, secrets, or extra configuration are needed.
+3. Select the `app` run configuration and an emulator/device, then click **Run**.
 
-## External libraries used
+To build from the command line instead (Windows; on macOS/Linux use
+`./gradlew`):
 
-All of the following are the standard AndroidX/Material libraries included by
-Android Studio's default project template — nothing extra was added for this
-milestone:
+```
+.\gradlew.bat assembleDebug        # builds app/build/outputs/apk/debug/app-debug.apk
+.\gradlew.bat testDebugUnitTest    # runs the JVM unit tests
+```
 
-- **androidx.appcompat** — provides `AppCompatActivity`, the base class both
-  screens extend from, for consistent behavior across Android versions.
-- **androidx.activity-ktx** — Kotlin extensions for `Activity`, including
-  `enableEdgeToEdge()`, used so both screens draw edge-to-edge.
-- **androidx.core-ktx** — Kotlin extensions for core Android APIs; used here
-  for `ViewCompat`/`WindowInsetsCompat` when applying system bar insets as
-  padding.
-- **androidx.constraintlayout** — used on Tela 1 to position the five
-  attribute labels around the radar chart icon.
-- **com.google.android.material** — Material Components, used for the app's
-  base theme (`Theme.ForkDuel`).
+If Gradle reports that `JAVA_HOME` is not set, point it at Android Studio's
+bundled JDK first, e.g. in PowerShell:
+`$env:JAVA_HOME = 'C:\Program Files\Android\Android Studio\jbr'`.
+
+## Project structure
+
+```
+app/src/main/java/com/alison/forkduel/
+├── MainActivity.kt              single Activity, hosts the Compose UI
+├── ChallengeInfo.kt             @Serializable models (challenge, solution, attributes)
+├── data/
+│   ├── ChallengeRepository.kt   simulated network call + mocked JSON
+│   └── PlayerProfile.kt         mocked player data
+├── navigation/
+│   └── ForkDuelNavigation.kt    routes + NavDisplay (Navigation 3)
+└── ui/
+    ├── theme/Theme.kt           Material 3 theme built from colors.xml
+    ├── components/              shared cards, pills, header, avatar, back button
+    ├── home/                    HomeScreen, HomeViewModel, HomeUiState
+    ├── result/                  DuelResultScreen, code syntax highlighter
+    └── profile/                 ProfileScreen
+```
+
+Colors, dimensions and strings stay in `res/values` (`colors.xml`,
+`dimens.xml`, `strings.xml`) and are read from Compose with
+`colorResource`, `dimensionResource` and `stringResource`.
+
+## Libraries used
+
+- **Jetpack Compose** (BOM `2026.12.00`: `ui`, `material3`, `ui-tooling`) —
+  declarative UI toolkit used for every screen.
+- **androidx.activity:activity-compose** — `ComponentActivity.setContent` and
+  `enableEdgeToEdge`, to host Compose in the single Activity.
+- **androidx.navigation3** (`navigation3-runtime`, `navigation3-ui` `1.2.2`) —
+  back stack, `NavDisplay`, and typed, serializable routes.
+- **androidx.lifecycle** (`lifecycle-viewmodel-compose`,
+  `lifecycle-runtime-compose`, `lifecycle-viewmodel-navigation3` `2.11.1`) —
+  `ViewModel` + `viewModelScope`, `collectAsStateWithLifecycle`, and
+  ViewModels scoped to each Navigation 3 back stack entry.
+- **kotlinx.serialization** (`kotlinx-serialization-json` `1.12.0`, Kotlin
+  serialization plugin) — decodes the mocked JSON response and makes the
+  navigation routes serializable.
+- **Kotlin Compose compiler plugin** (Kotlin `2.4.10`) — required to compile
+  `@Composable` functions.
+- **androidx.core-ktx** — Kotlin extensions for core Android APIs.
+- **com.google.android.material** — provides the `Theme.Material3` parent
+  used by the window theme (`Theme.ForkDuel`).
